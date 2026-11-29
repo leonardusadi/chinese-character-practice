@@ -21,7 +21,7 @@ fonts = re.search(r'<link rel="stylesheet" href="(https://fonts\.googleapis\.com
 scripts = re.findall(r'<script src="([^"]+)"></script>', body)
 body = re.sub(r'\s*<script src="[^"]+"></script>', "", body)
 js = ";\n".join(read(s).replace("</script", "<\\/script") for s in scripts)
-html = f"""<title>Character Alchemy</title>
+html = f"""<title>煉字 liàn zì - &#34;refining characters&#34;</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="{fonts}">
 <style>
