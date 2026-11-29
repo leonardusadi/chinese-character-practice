@@ -8,6 +8,7 @@
 
   let core = null, dict = null;
   const formToId = {};        // 忄 -> 心
+  const alias = {};           // 讠 (as drawn on the learner's chart) -> 言
   const elementById = {};     // hand-written notes on the common parts
   const treeCache = new Map();
   const strokeCache = new Map();
@@ -20,6 +21,13 @@
     for (const e of core.elements) {
       elementById[e.id] = e;
       for (const f of e.forms) if (f !== '阝') formToId[f] = e.id;
+    }
+    // shapes drawn on the learner's own radical chart (often simplified) lead to the same part
+    for (const e of core.elements) {
+      for (const cell of e.chart || []) {
+        const f = cell[1];
+        if (!dict[f] && !formToId[f]) alias[f] = e.forms[0];
+      }
     }
     rank = new Map();
     let i = 0;
@@ -265,11 +273,16 @@
     q = q.trim();
     if (!q) return [];
     const out = [];
-    const han = Array.from(q).filter((ch) => dict[ch] || formToId[ch]);
+    const han = Array.from(q).map((ch) => alias[ch] || ch).filter((ch) => dict[ch] || formToId[ch]);
     for (const ch of han) if (!out.includes(ch)) out.push(ch);
     if (han.length) return out.slice(0, limit);
     const p = plain(q);
     const scored = [];
+    for (const e of core.elements) {            // a part's name, or its name on the learner's chart
+      if (!dict[e.forms[0]]) continue;
+      const names = [e.en].concat((e.chart || []).map((cell) => cell[2])).map((x) => x.toLowerCase());
+      if (names.some((n) => n === p || n.split(/[,;] ?/).includes(p))) scored.push([99, e.forms[0]]);
+    }
     for (const c of Object.keys(dict)) {
       if (!dict[c][4] && !core.chars[c]) continue;
       const inf = ZL.info(c);
@@ -283,7 +296,7 @@
       if (s) scored.push([s - Math.min(30, ZL.rank(c) / 400), c]);
     }
     scored.sort((a, b) => b[0] - a[0]);
-    return scored.slice(0, limit).map((x) => x[1]);
+    return scored.map((x) => x[1]).filter((c, i, a) => a.indexOf(c) === i).slice(0, limit);
   };
 
   // ---- stroke outlines

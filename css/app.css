@@ -122,6 +122,8 @@ h1, h2, h3, p { margin: 0; }
 .s.p0 { fill: var(--p0); } .s.p1 { fill: var(--p1); } .s.p2 { fill: var(--p2); }
 .s.p3 { fill: var(--p3); } .s.p4 { fill: var(--p4); } .s.p5 { fill: var(--p5); }
 .s.dim { opacity: 0.13; }
+.cell { margin-right: 10px; white-space: nowrap; }
+.cell .zh-inline { font-size: 1.3em; }
 .forms { display: flex; gap: 10px; flex-wrap: wrap; }
 .part-rows { display: flex; flex-direction: column; }
 .part-row { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }

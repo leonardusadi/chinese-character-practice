@@ -1,7 +1,7 @@
 // Offline support for the copy served from GitHub Pages. The app's own files are stored
 // when it is installed; stroke outlines and sounds are stored as each one is first opened.
 // Change VERSION whenever any file changes.
-const VERSION = 'zl-1.1.0';
+const VERSION = 'zl-1.2.0';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/vendor/hanzi-writer.min.js', 'js/data.js', 'js/glyph.js', 'js/pad.js', 'js/sound.js', 'js/ask.js', 'js/app.js',

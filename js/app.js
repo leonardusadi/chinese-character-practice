@@ -233,15 +233,36 @@
 
   // ---------------------------------------------------------------- the parts
   function partsView() {
+    const mode = store.get('zl-parts', 'theme');
+    const inText = (id) => ZL.family(id).filter((f) => ZL.core.chars[f.c] && f.place !== 'deeper').length;
+    const switcher = h('div', { class: 'chips', role: 'group', 'aria-label': 'How to list the parts' },
+      [['theme', 'By theme'], ['chart', 'My radical chart']].map(([key, label]) =>
+        h('button', { class: 'chip' + (mode === key ? ' on' : ''), type: 'button', 'aria-pressed': mode === key ? 'true' : 'false', onclick: () => { store.set('zl-parts', key); partsView(); } }, label)));
+    const head = h('header', { class: 'mast small' }, h('div', {}, h('h1', {}, 'The parts'),
+      h('p', { class: 'lede' }, 'The basic shapes that characters are built from. Each one keeps its meaning wherever it goes; where it sits changes what the whole character says.')));
+    if (mode === 'chart') {
+      const cells = [];
+      for (const e of ZL.core.elements) for (const cell of e.chart || []) cells.push({ n: cell[0], form: cell[1], label: cell[2], e });
+      cells.sort((x, y) => x.n - y.n);
+      const seen = new Set();
+      const unique = cells.filter((x) => (seen.has(x.n) ? false : seen.add(x.n)));
+      mount(head, switcher,
+        section('Your chart, cell by cell',
+          h('p', { class: 'hint' }, 'The ' + unique.length + ' radicals of your hand-drawn chart, in its order and with its own names. Where your chart draws a simplified shape, the page behind it gives the Traditional one.'),
+          h('div', { class: 'tiles parts' }, unique.map((x) =>
+            h('button', { class: 'tile part', type: 'button', onclick: () => go(partLink(x.e.id)) },
+              h('span', { class: 'zh' }, x.form),
+              h('span', { class: 'py' }, x.e.py),
+              h('span', { class: 'en' }, x.label || x.e.en),
+              x.form !== x.e.forms[0] && !x.e.forms.includes(x.form) ? h('span', { class: 'count' }, 'Traditional ' + x.e.forms[0]) : null)))));
+      return;
+    }
     const groups = new Map();
     for (const e of ZL.core.elements) {
       if (!groups.has(e.group)) groups.set(e.group, []);
       groups.get(e.group).push(e);
     }
-    const inText = (id) => ZL.family(id).filter((f) => ZL.core.chars[f.c] && f.place !== 'deeper').length;
-    mount(
-      h('header', { class: 'mast small' }, h('div', {}, h('h1', {}, 'The parts'),
-        h('p', { class: 'lede' }, 'The basic shapes that characters are built from. Each one keeps its meaning wherever it goes; where it sits changes what the whole character says.'))),
+    mount(head, switcher,
       Array.from(groups, ([name, list]) => section(name,
         h('div', { class: 'tiles parts' }, list.map((e) => {
           const n = inText(e.id);
@@ -298,6 +319,10 @@
             h('button', { class: 'primary', type: 'button', onclick: () => go('a-' + ZL.hex(id)) }, 'Combine it with another part'),
             e.py ? hearBtn([e.py], forms[0]) : null,
             ZL.has(id) && ZL.parts(id).length ? h('button', { class: 'ghost', type: 'button', onclick: () => go(charLink(id)) }, 'Take ' + id + ' apart') : null))),
+      e.lens ? section('Theosophical lens', h('p', { class: 'lens' }, tappable(e.lens))) : null,
+      e.chart ? section('On your radical chart',
+        h('p', {}, e.chart.map((cell) => h('span', { class: 'cell' }, h('span', { class: 'zh-inline' }, cell[1]), cell[2] ? ' “' + cell[2] + '”' : '')),
+          e.chartNote ? [' ', tappable(e.chartNote)] : null)) : null,
       body,
       h('label', { class: 'check' }, h('input', { type: 'checkbox', id: 'rare', onchange: (ev) => { showRare = ev.target.checked; draw(); } }), ' Include rarer characters'));
   }

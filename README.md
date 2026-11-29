@@ -9,8 +9,10 @@ only how a character is written, but what it is made of and why.
   each part sits, which part gives the meaning and which only the sound, a way to read the
   picture, a Theosophical lens, the same parts arranged another way (忘 and 忙), and what
   happens when one part is changed (恩, 惡, 慈, 悲 all keep the heart underneath).
-- **Parts** – about a hundred basic shapes. Each opens its family, grouped by where the shape
+- **Parts** – 115 basic shapes. Each opens its family, grouped by where the shape
   sits: 心 underneath, 忄 at the left, inside, hidden one level down.
+  A second listing, *My radical chart*, follows a hand-drawn chart of 74 radicals cell by cell,
+  with its own names; each part there also carries a short Theosophical note.
 - **Combine** – choose two or three parts and see every character they make, arrangement by
   arrangement, including the arrangements that have no character.
 - **Practise writing** – write the character stroke by stroke, over its outline or from
