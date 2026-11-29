@@ -348,6 +348,64 @@
     return o[0] === 'p' ? { sound: o[1], meaning: o[2] } : {};
   }
 
+  // A line that uses the character: Chinese, pinyin, English, and where it is from.
+  function exampleBlock(ex) {
+    const han = Array.from(ex.zh).filter((ch) => HAN.test(ch)).length;
+    const syl = ex.py.replace(/[^\p{L}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+    return h('div', { class: 'example' },
+      h('div', { class: 'ex-zh' }, tappable(ex.zh)),
+      ex.py ? h('div', { class: 'ex-py' }, ex.py, ' ', han && syl.length === han ? hearBtn(syl, ex.zh, 'Hear') : null) : null,
+      ex.en ? h('div', { class: 'ex-en' }, ex.en) : null,
+      ex.src ? h('div', { class: 'hint' }, ex.src) : null);
+  }
+  // For a character with no written note: Claude explains it once, and the answer is kept on this device.
+  function explainBlock(c, facts) {
+    const box = h('div', { class: 'explain' });
+    let ctl = null;
+    const draw = (x, done) => {
+      box.replaceChildren(
+        x.why ? h('p', { class: 'see' }, done ? tappable(x.why) : x.why) : h('p', { class: 'hint' }, 'Thinking…'),
+        x.zh ? (done ? exampleBlock(x) : h('div', { class: 'example' }, h('div', { class: 'ex-zh' }, x.zh), h('div', { class: 'ex-py' }, x.py), h('div', { class: 'ex-en' }, x.en))) : null,
+        done ? h('div', { class: 'row' },
+          h('span', { class: 'hint' }, 'Written by Claude and kept on this device. Check it against your teacher.'),
+          h('button', { class: 'link', type: 'button', onclick: () => run(true) }, 'Ask again'),
+          h('button', { class: 'link', type: 'button', onclick: () => { ZL.explained.remove(c); offer(); } }, 'Remove')) : h('button', { class: 'link', type: 'button', onclick: () => ctl && ctl.abort() }, 'Stop'));
+    };
+    const autoBox = () => h('label', { class: 'check' }, h('input', { type: 'checkbox', id: 'auto-explain', checked: store.get('zl-auto', true), onchange: (e) => store.set('zl-auto', e.target.checked) }), ' Explain automatically when a character has no written note');
+    function offer() {
+      box.replaceChildren(
+        h('p', { class: 'hint' }, 'There is no written note for this character yet.'),
+        h('div', { class: 'row' }, h('button', { class: 'primary', type: 'button', onclick: () => run(false) }, 'Explain ' + c)),
+        autoBox());
+    }
+    async function run(fresh) {
+      if (ctl) ctl.abort();
+      const mine = (ctl = new AbortController());
+      draw({ why: '' }, false);
+      try {
+        const res = await ZL.ask(ZL.explainPrompt(facts()), (text) => { if (ctl === mine) draw(ZL.parseExplain(text), false); }, mine.signal, fresh);
+        if (ctl !== mine) return;
+        const x = ZL.parseExplain(res.text);
+        if (x.why) { ZL.explained.set(c, x); draw(x, true); box.append(autoBox()); } else offer();
+      } catch (e) {
+        if (ctl !== mine) return;
+        const msg = ZL.askMessage(e && e.code);
+        offer();
+        if (msg) box.prepend(h('p', { class: 'hint' }, msg));
+      } finally { if (ctl === mine) ctl = null; }
+    }
+    const saved = ZL.explained.get(c);
+    if (saved) draw(saved, true);
+    else {
+      box.replaceChildren(h('p', { class: 'hint' }, 'There is no written note for this character yet.'));
+      ZL.askReady().then((ok) => {
+        if (!ok) { box.replaceChildren(h('p', { class: 'hint' }, 'There is no written note for this character yet. Opened inside Claude, this page asks Claude to explain it and keeps the answer. Here, use “Copy for Claude” at the foot of the card.')); return; }
+        if (store.get('zl-auto', true)) run(false); else offer();
+      });
+    }
+    return { el: box, stop: () => { if (ctl) ctl.abort(); } };
+  }
+
   function charView(c) {
     const inf = ZL.info(c);
     const { parts, colourOf } = ZL.partColours(c);
@@ -412,6 +470,14 @@
       same.length ? 'Other characters from the same parts: ' + same.map((x) => x.c + ' ' + ZL.info(x.c).py + ' "' + ZL.info(x.c).en + '" (' + x.how + ')').join('; ') : '',
     ].filter(Boolean).join('\n');
 
+    // --- why it means this: the written note, or the part's own note, or Claude's
+    const asPart = ZL.element(ZL.canon(c));
+    const see = (r && r.see) || (!r && asPart.pic) || '';
+    const lens = (r && r.lens) || (!r && asPart.lens) || '';
+    const example = (r && r.ex ? { zh: r.ex[0], py: r.ex[1], en: r.ex[2], src: r.ex[3] } : null) || ZL.textExample(c);
+    const explain = see ? null : explainBlock(c, facts);
+    if (explain) cleanup = explain.stop;
+
     mount(
       backBar(inf.page ? 'From page ' + inf.page + ' of the text' : 'Beyond the text'),
       h('header', { class: 'hero' },
@@ -427,10 +493,13 @@
             hearBtn([inf.py], c),
             h('button', { class: 'ghost', type: 'button', onclick: () => g.play() }, 'Play the strokes'),
             ZL.family(c).length ? h('button', { class: 'ghost', type: 'button', onclick: () => go(partLink(ZL.canon(c))) }, 'Where ' + c + ' is a part') : null))),
+      section('Why it means this',
+        origin ? h('div', { class: 'why' }, h('h3', {}, 'How it was formed'), h('p', {}, tappable(origin.text)), origin.own ? null : h('p', { class: 'hint' }, 'From the Make Me a Hanzi dictionary, which is brief and sometimes traditional rather than scholarly.')) : null,
+        see ? h('div', { class: 'why' }, h('h3', {}, 'A way to read it'), h('p', { class: 'see' }, tappable(see))) : null,
+        explain ? explain.el : null,
+        example ? h('div', { class: 'why' }, h('h3', {}, 'In use'), exampleBlock(example)) : null),
       parts.length ? section('Made of', rowsEl, h('p', { class: 'hint' }, 'Tap a coloured square to see that part alone in the character.')) : null,
-      origin ? section('How it was formed', h('p', {}, tappable(origin.text)), origin.own ? null : h('p', { class: 'hint' }, 'From the Make Me a Hanzi dictionary.')) : null,
-      r && r.see ? section('A way to read it', h('p', { class: 'see' }, tappable(r.see))) : null,
-      r && r.lens ? section('Theosophical lens', h('p', { class: 'lens' }, tappable(r.lens))) : null,
+      lens ? section('Theosophical lens', h('p', { class: 'lens' }, tappable(lens))) : null,
       shapes.length ? section('From your study book', shapes.map((s) => h('p', { class: 'booknote' }, tappable(s.note), h('span', { class: 'hint' }, ' Page ' + s.page)))) : null,
       same.length ? section('The same parts, arranged another way', tileList(same.map((x) => x.c), 12, (x) => same.find((y) => y.c === x).how)) : null,
       swaps.length ? section('Change one part', swaps) : null,

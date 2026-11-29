@@ -9,6 +9,10 @@ only how a character is written, but what it is made of and why.
   each part sits, which part gives the meaning and which only the sound, a way to read the
   picture, a Theosophical lens, the same parts arranged another way (忘 and 忙), and what
   happens when one part is changed (恩, 惡, 慈, 悲 all keep the heart underneath).
+  Under the meaning, *Why it means this* gives the formation, a way to read it, and a line
+  that uses the character with pinyin and English: the line of the text it comes from, or a
+  line from the classics. Every character of the text has a written note. For any other
+  character, the copy inside Claude asks Claude once and keeps the answer on the device.
 - **Parts** – 115 basic shapes. Each opens its family, grouped by where the shape
   sits: 心 underneath, 忄 at the left, inside, hidden one level down.
   A second listing, *My radical chart*, follows a hand-drawn chart of 74 radicals cell by cell,

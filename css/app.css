@@ -141,6 +141,15 @@ h1, h2, h3, p { margin: 0; }
 .tag.sound { background: transparent; border: 1px dashed var(--muted); }
 .see { font: 400 18px/1.6 var(--serif); max-width: 38rem; }
 .lens { font: 400 16px/1.6 var(--serif); max-width: 38rem; padding-left: 14px; border-left: 3px solid var(--gold); }
+.why, .explain { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.why > h3 { font: 600 13px/1.3 var(--sans); color: var(--muted); }
+.why > p, .explain > p { max-width: 38rem; }
+.explain { gap: 10px; }
+.example { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; max-width: 38rem; display: flex; flex-direction: column; gap: 3px; }
+.ex-zh { font-family: var(--zh); font-size: clamp(20px, 5.2vw, 24px); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.ex-py { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 15px; }
+.ex-py .hear { font-style: normal; font-family: var(--sans); vertical-align: middle; margin-left: 4px; }
+.ex-en { font: 400 16px/1.5 var(--serif); }
 .booknote { font-size: 15px; max-width: 38rem; }
 .sec > p { max-width: 38rem; }
 

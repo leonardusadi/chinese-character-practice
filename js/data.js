@@ -313,6 +313,32 @@
   // ---- words that use a character
   ZL.wordsWith = (c) => core.words.filter((w) => w.w.includes(c));
 
+  // ---- the clause of the learner's text in which a character first appears
+  ZL.textExample = function (c) {
+    for (const page of core.pages) {
+      for (const ln of page.lines) {
+        if (!ln.zh.includes(c)) continue;
+        const syl = ln.py.split(' ');
+        const clauses = ln.zh.split('。').filter(Boolean);
+        let used = 0;
+        for (let i = 0; i < clauses.length; i++) {
+          const n = Array.from(clauses[i]).filter((ch) => ch >= '\u3400' && ch <= '\u9fff').length;
+          if (clauses[i].includes(c)) {
+            const whole = ln.tr.length !== clauses.length;
+            return {
+              zh: whole ? ln.zh : clauses[i],
+              py: (whole ? syl : syl.slice(used, used + n)).join(' '),
+              en: whole ? ln.tr.join(' ') : ln.tr[i],
+              src: 'Your text, page ' + page.n,
+            };
+          }
+          used += n;
+        }
+      }
+    }
+    return null;
+  };
+
   ZL.hex = (c) => c.codePointAt(0).toString(16);
   ZL.fromHex = (h) => { try { return String.fromCodePoint(parseInt(h, 16)); } catch (e) { return ''; } };
 })();
