@@ -223,11 +223,31 @@
       h('div', { class: 'word-meta' }, h('span', { class: 'py' }, w.py), ' ', h('span', {}, w.en), ' ', w.syl ? hearBtn(w.syl, w.w, 'Hear') : null),
       w.note ? h('div', { class: 'word-note' }, tappable(w.note)) : null);
   }
+  // Everything Claude has written on this device, as text to hand back for checking.
+  function exportBox() {
+    const explained = (() => { try { return JSON.parse(localStorage.getItem('zl-explained-v1') || '{}'); } catch (e) { return {}; } })();
+    const notes = ZL.notes.all();
+    const n = Object.keys(explained).length, m = Object.keys(notes).reduce((sum, k) => sum + notes[k].length, 0);
+    const out = h('textarea', { readonly: true, rows: 6, hidden: true, 'aria-label': 'Your notes as text' });
+    const text = () => JSON.stringify({ app: 'character-alchemy', exported: new Date().toISOString().slice(0, 10), explained, notes }, null, 1);
+    return h('div', { class: 'export' },
+      h('p', {}, n || m
+        ? 'On this device: ' + n + (n === 1 ? ' character' : ' characters') + ' explained by Claude, and ' + m + (m === 1 ? ' answer' : ' answers') + ' you kept.'
+        : 'Nothing from Claude is kept on this device yet.'),
+      n || m ? h('div', { class: 'row' }, h('button', { class: 'ghost', type: 'button', onclick: async () => {
+        const t = text();
+        try { await navigator.clipboard.writeText(t); toast('Copied. Paste it into a chat with Claude to have it checked and added.'); }
+        catch (e) { out.hidden = false; out.value = t; out.select(); toast('Select the text and copy it.'); }
+      } }, 'Copy my notes')) : null,
+      n || m ? h('p', { class: 'hint' }, 'Paste them into a chat with Claude to have them checked and written into the app, so they also appear on the Home Screen copy.') : null,
+      out);
+  }
   function about() {
     return h('details', { class: 'about' },
       h('summary', {}, 'About this page'),
       h('p', {}, 'Readings and meanings for the text follow your study book, pages 1 to 8. The notes headed “A way to read it” and “Theosophical lens” are aids to memory and contemplation. They are kept apart from “How it was formed”, because most characters join a part that gives the meaning with a part that only gives the sound.'),
       h('p', {}, 'Parts, formation notes for characters without a hand-written reading, and stroke outlines come from the Make Me a Hanzi project (Unihan, cjklib and the Arphic fonts). Its formation notes are brief and sometimes traditional rather than scholarly. Stroke order follows the mainland standard; where Taiwan’s differs, follow your teacher.'),
+      exportBox(),
       h('p', {}, 'Notes you keep are saved in this browser only. “Ask Claude” works when the page is open inside Claude and uses your own account; it sends the facts shown on the card and your question, nothing else.'));
   }
 

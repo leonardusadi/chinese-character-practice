@@ -99,6 +99,10 @@ h1, h2, h3, p { margin: 0; }
 .about { border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); font-size: 14px; }
 .about summary { cursor: pointer; font-weight: 500; color: var(--ink); }
 .about p { margin-top: 8px; max-width: 38rem; }
+.export { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.export p:first-child { margin-top: 0; }
+.export .row { margin-top: 8px; }
+.export textarea { width: 100%; margin-top: 8px; font: 12px/1.4 var(--sans); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
 
 /* a character taken apart */
 .backbar { display: flex; align-items: center; gap: 12px; }

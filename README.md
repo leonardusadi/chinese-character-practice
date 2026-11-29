@@ -26,7 +26,8 @@ only how a character is written, but what it is made of and why.
 - **Ask Claude** – for what the page cannot know: what a missing arrangement would mean,
   whether a rare variant exists, a deeper reading.
 
-279 characters from the text, 66 more chosen for a Theosophical reader, and about 7,000
+Written notes for 747 characters: the 279 of the text, 67 chosen for a Theosophical reader,
+and 401 more from the families the text turns on (heart, altar, speech, the path, spirit). About 7,000
 Traditional characters behind them for the families and combinations.
 
 ## Two ways to open it

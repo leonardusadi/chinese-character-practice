@@ -60,6 +60,8 @@ def main():
     for r in core["readings"].values():
         if r.get("py"):
             need.add(numbered(r["py"]))
+        if r.get("ex"):                              # the example line on each card
+            need.update(numbered(p) for p in "".join(ch if ch.isalpha() else " " for ch in r["ex"][1]).split())
     for page in core["pages"]:
         for ln in page["lines"]:
             need.update(numbered(p) for p in ln["py"].split())
